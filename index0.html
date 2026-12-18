@@ -3,1047 +3,873 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英文句型排列大挑戰 | 免登入互動練習</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <title>英文句型排列大挑戰｜完整課文＋文法句型版</title>
   <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif; }
     body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      color: var(--text);
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+      margin-top: 8px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--primary); color: #fff; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; color: var(--text); }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-warn { background: #fef3c7; color: #92400e; }
+    .btn-warn:hover { background: #fde68a; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .unit-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #f8fafc;
+    }
+    .unit-card:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+    .unit-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--primary-dark); }
+    .unit-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .options-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .options-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #fff;
     }
 
-    /* 單字卡彈跳與互動過渡 */
-    .word-tile {
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .stat-value { font-size: 18px; font-weight: 800; color: var(--text); }
+    .stat-timer-urgent { color: var(--danger) !important; animation: pulse 0.8s infinite; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .countdown-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--success);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    /* Question */
+    .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .badge-distractor { background: #fef3c7; color: #92400e; }
+    .zh-prompt {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 14px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+    .zone-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .answer-zone {
+      min-height: 74px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+    .word-bank {
+      min-height: 74px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #eff6ff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .chip {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      transition: all 0.12s ease;
     }
-    .word-tile:active {
-      transform: scale(0.94);
-    }
+    .chip:hover { border-color: var(--primary); color: var(--primary-dark); transform: translateY(-1px); }
+    .chip.in-answer { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+    .chip.in-answer:hover { background: #1d4ed8; color: #fff; }
 
-    @keyframes popIn {
-      0% { transform: scale(0.82); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+      line-height: 1.5;
     }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .feedback .ans-text { display: block; margin-top: 6px; font-weight: 800; color: #0f172a; }
+    .feedback .trap-text { display: block; margin-top: 4px; font-size: 13px; color: #92400e; }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+    /* Summary */
+    .summary-card { text-align: center; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
     }
-    .animate-shake {
-      animation: shake 0.35s ease-in-out;
+    .student-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
     }
+    .student-box input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      min-width: 200px;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-sky-200">
-
-  <!-- 頂部全域導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-          Aa
-        </div>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">Aa</div>
         <div>
-          <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">英文句型排列大挑戰</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">免登入即玩 ・ 積分連擊 ・ 錯題重練</p>
+          <h1>英文句型排列大挑戰</h1>
+          <p>免登入即玩 · 倒數計時 · 干擾字進階 · 錯題重練</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="btn btn-secondary">🔊 音效開</button>
+        <button id="menuBtn" class="btn btn-secondary hidden">選單</button>
+      </div>
+    </header>
+
+    <!-- Menu View -->
+    <section id="menuView">
+      <div class="menu-grid">
+        <div class="unit-card" data-unit="store">
+          <h3>🛒 便利商店對話篇</h3>
+          <p>Alicia & Nina｜共 7 句</p>
+        </div>
+        <div class="unit-card" data-unit="lesson5">
+          <h3>💬 Lesson 5 團體談話篇</h3>
+          <p>Nick & Bella｜共 9 句</p>
+        </div>
+        <div class="unit-card" data-unit="reading">
+          <h3>🌍 Reading ＆ Read Up</h3>
+          <p>What Are My Friends Doing?｜共 8 句</p>
+        </div>
+        <div class="unit-card" data-unit="grammar1">
+          <h3>📘 Grammar 1 現在進行式</h3>
+          <p>Yes/No 與 Wh- 問答｜共 6 句</p>
+        </div>
+        <div class="unit-card" data-unit="grammar2">
+          <h3>⏰ Grammar 2 時間與星期</h3>
+          <p>at / on 與活動時間｜共 6 句</p>
+        </div>
+        <div class="unit-card" data-unit="all">
+          <h3>🔥 全部挑戰（綜合測驗）</h3>
+          <p>全部單元合併｜共 36 句</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- 音效開關按鈕 -->
-        <button id="muteToggleBtn" type="button" onclick="toggleMute()" title="切換音效"
-          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-xs font-bold">
-          <span id="muteIcon" class="text-base">🔊</span>
-          <span id="muteLabel" class="hidden sm:inline">音效開</span>
-        </button>
-
-        <!-- 返回首頁按鈕（遊戲中顯示） -->
-        <button id="homeNavBtn" type="button" onclick="confirmReturnHome()"
-          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
-          選單
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
-
-    <!-- ==================== 1. 開始選單畫面 ==================== -->
-    <section id="startScreen" class="space-y-6 animate-pop">
-      <!-- 歡迎橫幅與姓名輸入 -->
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-sky-100">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
-          <span>✨ 國中英語重點句型特訓</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">準備好挑戰你的英文語感了嗎？</h2>
-        <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
-          點擊下方單字卡，依照中文提示排成正確英文句子。答對累積積分與連擊獎勵，答錯會自動收錄進「錯題重練」幫你練到 100% 精熟！
-        </p>
-
-        <!-- 班級座號姓名輸入框（方便結算截圖交作業） -->
-        <div class="bg-sky-50/80 rounded-2xl p-4 border border-sky-100">
-          <label for="playerNameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-            挑戰者名稱（選填，方便結束後截圖給老師加分 📸）
-          </label>
-          <input id="playerNameInput" type="text" maxlength="24" placeholder="例如：701 05 王小明（未填則顯示「挑戰者」）"
-            class="w-full px-4 py-3 rounded-xl bg-white border border-sky-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/15 outline-none text-slate-900 font-semibold text-sm sm:text-base transition" />
-        </div>
-      </div>
-
-      <!-- 三大單元模式選擇 -->
-      <div class="space-y-3">
-        <h3 class="text-sm font-extrabold text-slate-500 uppercase tracking-wider px-1">請選擇挑戰單元</h3>
-
-        <!-- 模式 A：便利商店對話篇 -->
-        <button type="button" onclick="startGame('unit1')"
-          class="w-full text-left bg-white hover:bg-sky-50/60 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md border-2 border-transparent hover:border-sky-400 transition group flex items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-xs font-extrabold">單元一</span>
-              <span class="text-xs font-bold text-slate-400">共 7 題</span>
-            </div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-sky-700 transition">
-              便利商店對話篇（Alicia &amp; Nina）
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-500">
-              涵蓋詢問價錢（How much...）、花費時間（It takes...）與便利商店功能句型
-            </p>
-          </div>
-          <div class="shrink-0 w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl font-black shadow-sm group-hover:scale-105 transition">
-            ▶
-          </div>
-        </button>
-
-        <!-- 模式 B：Lesson 5 團體談話篇 -->
-        <button type="button" onclick="startGame('unit2')"
-          class="w-full text-left bg-white hover:bg-emerald-50/60 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md border-2 border-transparent hover:border-emerald-400 transition group flex items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold">Lesson 5</span>
-              <span class="text-xs font-bold text-slate-400">共 9 題</span>
-            </div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition">
-              團體談話篇（Nick &amp; Bella）
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-500">
-              涵蓋詢問時間（What time is it?）、星期（What day is today?）與時差問候句型
-            </p>
-          </div>
-          <div class="shrink-0 w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl font-black shadow-sm group-hover:scale-105 transition">
-            ▶
-          </div>
-        </button>
-
-        <!-- 模式 C：綜合大挑戰 -->
-        <button type="button" onclick="startGame('all')"
-          class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-3xl p-5 sm:p-6 shadow-md hover:shadow-lg transition group flex items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-lg bg-white/20 text-white text-xs font-extrabold">全範圍總複習</span>
-              <span class="text-xs font-bold text-indigo-100">全部 16 題</span>
-            </div>
-            <h4 class="text-lg sm:text-xl font-extrabold">
-              綜合大挑戰（便利商店篇 ＋ Lesson 5）
-            </h4>
-            <p class="text-xs sm:text-sm text-indigo-100">
-              一次挑戰兩大課文所有重點黃色標記句型，爭取最高連擊積分！
-            </p>
-          </div>
-          <div class="shrink-0 w-12 h-12 rounded-2xl bg-white text-indigo-600 flex items-center justify-center text-xl font-black shadow-sm group-hover:scale-105 transition">
-            🏆
-          </div>
-        </button>
+      <div class="options-box">
+        <label>
+          ⏱️ 每題倒數秒數：
+          <select id="timeLimitSelect">
+            <option value="20">20 秒（高手）</option>
+            <option value="30" selected>30 秒（標準）</option>
+            <option value="45">45 秒（寬裕）</option>
+            <option value="0">不限時</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="distractorToggle" checked />
+          ⚡ 加入「同類型干擾字詞」
+        </label>
+        <label>
+          干擾字數量：
+          <select id="distractorCountSelect">
+            <option value="1">1 個</option>
+            <option value="2" selected>2 個</option>
+            <option value="3">3 個</option>
+          </select>
+        </label>
       </div>
     </section>
 
-    <!-- ==================== 2. 遊戲作答畫面 ==================== -->
-    <section id="gameScreen" class="hidden space-y-5">
-      <!-- 狀態資訊儀表板 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span id="unitBadge" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 text-xs sm:text-sm font-extrabold">
-              便利商店對話篇
-            </span>
-            <span id="drillBadge" class="hidden px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">
-              🔥 錯題重練中
-            </span>
-          </div>
-
-          <div class="flex items-center gap-2 sm:gap-3">
-            <!-- 連擊徽章 -->
-            <div id="comboBadge" class="hidden px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold flex items-center gap-1">
-              <span>🔥</span>
-              <span id="comboText">2 連擊</span>
-            </div>
-
-            <!-- 即時積分 -->
-            <div class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-extrabold">
-              積分：<span id="scoreText" class="text-base sm:text-lg">0</span>
-            </div>
-
-            <!-- 題號進度 -->
-            <div class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-extrabold">
-              <span id="progressText">1 / 7</span>
-            </div>
-          </div>
+    <!-- Game View -->
+    <section id="gameView" class="hidden">
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">進度</div>
+          <div class="stat-value" id="progressText">1 / 7</div>
         </div>
-
-        <!-- 進度條 -->
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="stat-box">
+          <div class="stat-label">積分 / 連擊</div>
+          <div class="stat-value"><span id="scoreText">0</span> <small style="font-size:12px;color:#d97706;" id="comboText"></small></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">本題倒數</div>
+          <div class="stat-value" id="qTimerText">30s</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">過關總秒數</div>
+          <div class="stat-value" id="totalTimerText">00:00</div>
         </div>
       </div>
 
-      <!-- 中文題目與語音發音卡片 -->
-      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-sky-100 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1">
-            <span class="text-xs font-extrabold text-sky-600 uppercase tracking-wider">請排出對應的英文句子：</span>
-            <h2 id="zhPrompt" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-              我正在列印我們的照片。
-            </h2>
-          </div>
+      <div class="countdown-track" id="countdownTrack">
+        <div class="countdown-fill" id="countdownFill"></div>
+      </div>
 
-          <!-- 聽發音按鈕 -->
-          <button type="button" onclick="speakCurrentSentence()"
-            class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-xs">
-            <span class="text-base">🔈</span>
-            <span>聽發音</span>
-          </button>
+      <div class="badge-row">
+        <span class="badge" id="unitBadge">單元名稱</span>
+        <span class="badge badge-distractor hidden" id="distractorBadge">含干擾字詞</span>
+      </div>
+
+      <div class="zh-prompt" id="zhPrompt">中文題目</div>
+
+      <div class="zone-label">請依序點擊下方單字卡排列成正確句子（點已選卡片可退回）：</div>
+      <div class="answer-zone" id="answerZone"></div>
+
+      <div class="zone-label">單字卡庫：</div>
+      <div class="word-bank" id="wordBank"></div>
+
+      <div class="controls-row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="clearBtn" class="btn btn-secondary">清除重排</button>
+          <button id="hintBtn" class="btn btn-warn">💡 提示一字</button>
+          <button id="speakBtn" class="btn btn-secondary">🔈 聽發音</button>
         </div>
-
-        <!-- 學生作答組合區（已選單字卡） -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold text-slate-400 px-1">
-            <span>作答區（點擊單字可放回下方）</span>
-            <span id="wordCountHint">0 / 0 字</span>
-          </div>
-          <div id="answerBox"
-            class="min-h-[112px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-sky-300 flex flex-wrap content-start items-center gap-2 sm:gap-2.5 transition-colors">
-            <!-- 動態插入已選單字按鈕 -->
-          </div>
-        </div>
-
-        <!-- 備選單字池（打亂的單字卡） -->
-        <div class="space-y-1.5 pt-1">
-          <div class="text-xs font-bold text-slate-400 px-1">請依序點擊下方單字卡：</div>
-          <div id="wordBank"
-            class="min-h-[96px] p-3 rounded-2xl bg-sky-50/50 border border-sky-100 flex flex-wrap content-start items-center justify-center gap-2 sm:gap-2.5">
-            <!-- 動態插入打亂單字按鈕 -->
-          </div>
-        </div>
-
-        <!-- 即時回饋訊息區（答對／答錯） -->
-        <div id="feedbackBanner" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-2 animate-pop">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="feedbackTitle" class="text-base sm:text-lg font-black"></h3>
-            <span id="feedbackPoints" class="px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-extrabold"></span>
-          </div>
-          <div id="feedbackDetail" class="text-sm sm:text-base space-y-1.5"></div>
-        </div>
-
-        <!-- 操作按鈕列 -->
-        <div id="actionButtonsRow" class="pt-2 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2">
-            <button id="clearBtn" type="button" onclick="clearAnswer()"
-              class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
-              清除重排
-            </button>
-            <button id="hintBtn" type="button" onclick="useHint()"
-              class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-sm transition flex items-center gap-1">
-              <span>💡</span>
-              <span>提示一字</span>
-            </button>
-          </div>
-
-          <button id="submitBtn" type="button" onclick="checkAnswer()"
-            class="flex-1 sm:flex-initial sm:min-w-[160px] px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-base shadow-md transition">
-            送出答案
-          </button>
-
-          <button id="nextBtn" type="button" onclick="nextQuestion()"
-            class="hidden w-full sm:w-auto sm:min-w-[180px] px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-base shadow-md transition ml-auto">
-            下一題 ➔
-          </button>
+        <div style="display:flex;gap:8px;">
+          <button id="submitBtn" class="btn btn-primary">送出答案</button>
+          <button id="nextBtn" class="btn btn-success hidden">下一題 ➜</button>
         </div>
       </div>
+
+      <div id="feedbackBox" class="feedback"></div>
     </section>
 
-    <!-- ==================== 3. 結算與錯題重練畫面 ==================== -->
-    <section id="resultScreen" class="hidden space-y-6 animate-pop">
-      <!-- 成績總結卡 -->
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-sky-100 text-center space-y-5">
-        <div id="resultEmoji" class="text-5xl sm:text-6xl">🎉</div>
-        <div class="space-y-1">
-          <span id="resultUnitBadge" class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">
-            便利商店對話篇
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
-            <span id="resultPlayerName" class="text-indigo-600">挑戰者</span> 的挑戰成績單
-          </h2>
-          <p id="resultSubtitle" class="text-sm sm:text-base text-slate-500 font-medium">
-            太棒了！你已完成本回合所有句型排列挑戰！
-          </p>
-        </div>
+    <!-- Summary View -->
+    <section id="summaryView" class="hidden summary-card">
+      <h2 style="margin:0 0 6px;color:#1e3a5f;">🎉 挑戰完成！</h2>
+      <p style="margin:0;color:#64748b;" id="summarySubtitle">你可以截圖此成績單回傳給老師</p>
 
-        <!-- 四項數據指標 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
-            <div class="text-xs font-bold text-indigo-600 mb-1">總積分</div>
-            <div id="finalScore" class="text-2xl sm:text-3xl font-black text-indigo-700">0</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
-            <div class="text-xs font-bold text-sky-600 mb-1">正確率</div>
-            <div id="finalAccuracy" class="text-2xl sm:text-3xl font-black text-sky-700">0%</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-            <div class="text-xs font-bold text-emerald-600 mb-1">答對題數</div>
-            <div id="finalCorrect" class="text-2xl sm:text-3xl font-black text-emerald-700">0</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100">
-            <div class="text-xs font-bold text-rose-600 mb-1">待加強錯題</div>
-            <div id="finalWrong" class="text-2xl sm:text-3xl font-black text-rose-700">0</div>
-          </div>
-        </div>
+      <div class="student-box">
+        <span style="font-weight:700;">班級座號姓名：</span>
+        <input type="text" id="studentNameInput" placeholder="例如：70105 王小明" />
+      </div>
 
-        <!-- 錯題重練核心 CTA 按鈕（有錯題時顯示） -->
-        <div id="drillCtaWrapper" class="hidden pt-2">
-          <button type="button" onclick="startWrongDrill()"
-            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-black text-base sm:text-lg shadow-lg shadow-rose-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-            <span>🔥</span>
-            <span id="drillCtaText">錯題重練模式（只練習答錯的 2 題）</span>
-          </button>
-          <p class="text-xs text-slate-400 font-medium mt-2">
-            點擊上方按鈕，系統會只挑出你剛剛答錯的句子反覆練習，直到全部答對為止！
-          </p>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">總積分</div>
+          <div class="stat-value" id="sumScore">0</div>
         </div>
-
-        <!-- 全對慶祝提示（0 錯題時顯示） -->
-        <div id="perfectBanner" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm sm:text-base">
-          🌟 完美通關！所有題目都已經完全精熟囉！可以截圖保存這份滿分成績單！
+        <div class="stat-box">
+          <div class="stat-label">答對 / 總題數</div>
+          <div class="stat-value" id="sumCorrect">0 / 0</div>
         </div>
-
-        <!-- 次要操作按鈕 -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button type="button" onclick="restartCurrentUnit()"
-            class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-sm transition">
-            🔄 重新挑戰本單元
-          </button>
-          <button type="button" onclick="returnHome()"
-            class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
-            🏠 返回單元選單
-          </button>
+        <div class="stat-box">
+          <div class="stat-label">正確率</div>
+          <div class="stat-value" id="sumAcc">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">過關總秒數</div>
+          <div class="stat-value" id="sumTotalTime">0 秒</div>
         </div>
       </div>
 
-      <!-- 錯題詳解清單（有錯題時顯示） -->
-      <div id="wrongListSection" class="hidden bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-rose-100 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-            <span class="text-rose-500">📝</span>
-            <span>本輪答錯句型檢討清單</span>
-          </h3>
-          <span class="text-xs font-bold text-slate-400">點擊喇叭可聽正確發音</span>
-        </div>
-
-        <div id="wrongListContainer" class="space-y-3">
-          <!-- 動態產生每題錯題對照卡 -->
-        </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button id="retryWrongBtn" class="btn btn-danger hidden">🔁 只練習答錯的題目</button>
+        <button id="playAgainBtn" class="btn btn-primary">再玩一次</button>
+        <button id="backMenuBtn" class="btn btn-secondary">回選單</button>
       </div>
     </section>
-
-  </main>
-
-  <!-- 確認返回選單的自訂 Modal（取代 confirm()） -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4 animate-pop">
-      <h3 class="text-lg font-black text-slate-900">確定要返回單元選單嗎？</h3>
-      <p class="text-sm text-slate-600 leading-relaxed">
-        返回選單將會結束目前的作答進度與本輪積分喔！
-      </p>
-      <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeConfirmModal()"
-          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-          繼續作答
-        </button>
-        <button type="button" onclick="returnHome()"
-          class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition">
-          確定返回
-        </button>
-      </div>
-    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. 課本重點句型題庫（與考卷一字不漏完全一致）
-    // =========================================================================
-    const DATASETS = {
-      unit1: {
-        title: '第一課：便利商店對話篇（Alicia & Nina）',
-        shortTitle: '便利商店對話篇',
+    const DATA = {
+      store: {
+        name: "便利商店對話篇",
         items: [
-          {
-            id: 'u1_1',
-            zh: '我正在列印我們的照片。',
-            en: "I'm printing our photos."
-          },
-          {
-            id: 'u1_2',
-            zh: '這些照片要多少錢？',
-            en: 'How much did they cost?'
-          },
-          {
-            id: 'u1_3',
-            zh: '例如，我們可以寄包裹、取票，甚至繳費帳單。',
-            en: 'For example, we can send packages, get tickets, and even pay bills.'
-          },
-          {
-            id: 'u1_4',
-            zh: '妳想買一些嗎？它們價格低廉，所以我們不用花太多的錢。',
-            en: "Would you like to get some? The prices are low, so we don't have to spend a lot of money."
-          },
-          {
-            id: 'u1_5',
-            zh: '大約 2 美元 50 分。',
-            en: "They're about two dollars and 50 cents."
-          },
-          {
-            id: 'u1_6',
-            zh: '別擔心。我們可以在這裡買雨傘。',
-            en: 'No worries. We can get umbrellas here.'
-          },
-          {
-            id: 'u1_7',
-            zh: '走過去大約兩分鐘。',
-            en: 'It takes about two minutes.'
-          }
+          { zh: "我正在列印我們的照片。", en: "I'm printing our photos.", distractors: ["print", "their", "your", "sending"] },
+          { zh: "這些照片要多少錢？", en: "How much did they cost?", distractors: ["do", "many", "costs", "spent"] },
+          { zh: "例如，我們可以寄包裹、取票，甚至繳費帳單。", en: "For example, we can send packages, get tickets, and even pay bills.", distractors: ["sent", "pays", "coins", "but", "letter"] },
+          { zh: "妳想買一些嗎？它們價格低廉，所以我們不用花太多的錢。", en: "Would you like to get some? The prices are low, so we don't have to spend a lot of money.", distractors: ["high", "because", "spent", "cheap", "many"] },
+          { zh: "大約 2 美元 50 分。", en: "They're about two dollars and 50 cents.", distractors: ["dollar", "cent", "We're", "15"] },
+          { zh: "別擔心。我們可以在這裡買雨傘。", en: "No worries. We can get umbrellas here.", distractors: ["worry", "umbrella", "there", "must"] },
+          { zh: "走過去大約兩分鐘。", en: "It takes about two minutes.", distractors: ["take", "hours", "They", "three"] }
         ]
       },
-      unit2: {
-        title: 'Lesson 5：團體談話篇（Nick & Bella）',
-        shortTitle: 'Lesson 5 團體談話篇',
+      lesson5: {
+        name: "Lesson 5 團體談話篇",
         items: [
-          {
-            id: 'u2_1',
-            zh: '該上學了。',
-            en: 'Time for school.'
-          },
-          {
-            id: 'u2_2',
-            zh: '媽媽，現在幾點了？',
-            en: 'Mom, what time is it?'
-          },
-          {
-            id: 'u2_3',
-            zh: '七點二十分。',
-            en: "It's seven twenty."
-          },
-          {
-            id: 'u2_4',
-            zh: '噢，順帶一提，今晚我可以參加學校的團體談話嗎？',
-            en: 'Oh, by the way, can I join the group chat at school tonight?'
-          },
-          {
-            id: 'u2_5',
-            zh: '是的，這是和美國學生進行的一場會議。',
-            en: "Yes, it's a meeting with students from the USA."
-          },
-          {
-            id: 'u2_6',
-            zh: '今天是星期幾？',
-            en: 'What day is today?'
-          },
-          {
-            id: 'u2_7',
-            zh: '星期四。',
-            en: "It's Thursday."
-          },
-          {
-            id: 'u2_8',
-            zh: '團體談話在今晚九點鐘。',
-            en: "It's at 9 o'clock in the evening."
-          },
-          {
-            id: 'u2_9',
-            zh: '現在紐約市是早上八點鐘。我們一起向我們的朋友們說早安吧。',
-            en: "It's 8 a.m. in New York City. Let's say good morning to our friends."
-          }
+          { zh: "該上學了。", en: "Time for school.", distractors: ["to", "at", "bed", "class"] },
+          { zh: "媽媽，現在幾點了？", en: "Mom, what time is it?", distractors: ["day", "are", "when", "they"] },
+          { zh: "七點二十分。", en: "It's seven twenty.", distractors: ["twelve", "thirty", "six", "in"] },
+          { zh: "噢，順帶一提，今晚我可以參加學校的團體談話嗎？", en: "Oh, by the way, can I join the group chat at school tonight?", distractors: ["in", "on", "joined", "tomorrow", "today"] },
+          { zh: "是的，這是和美國學生進行的一場會議。", en: "Yes, it's a meeting with students from the USA.", distractors: ["student", "at", "for", "of", "party"] },
+          { zh: "今天是星期幾？", en: "What day is today?", distractors: ["time", "date", "tonight", "was"] },
+          { zh: "星期四。", en: "It's Thursday.", distractors: ["Tuesday", "Friday", "Monday", "on"] },
+          { zh: "團體談話在今晚九點鐘。", en: "It's at 9 o'clock in the evening.", distractors: ["on", "morning", "8", "afternoon"] },
+          { zh: "現在紐約市是早上八點鐘。我們一起向我們的朋友們說早安吧。", en: "It's 8 a.m. in New York City. Let's say good morning to our friends.", distractors: ["p.m.", "at", "evening", "friend", "for"] }
+        ]
+      },
+      reading: {
+        name: "Reading ＆ Read Up",
+        items: [
+          { zh: "起床了！今天是星期一。", en: "Rise and shine. Today is Monday.", distractors: ["Tuesday", "Sunday", "at", "on"] },
+          { zh: "臺北現在是早上七點鐘。", en: "It's seven o'clock in the morning in Taipei.", distractors: ["at", "evening", "on", "eight"] },
+          { zh: "在紐約市，Daniel 正和他的家人一起做晚餐。", en: "In New York City, Daniel is making dinner with his family.", distractors: ["make", "breakfast", "at", "her"] },
+          { zh: "巴黎現在才凌晨十二點。", en: "It's only 12 a.m. in Paris.", distractors: ["p.m.", "at", "Tokyo", "10"] },
+          { zh: "她正在去上學的路上。祝你有美好的一天！", en: "She is on her way to school. Have a nice day!", distractors: ["in", "his", "at", "night"] },
+          { zh: "我的兒子 Andy 正在組裝他的生日禮物——機器人。", en: "My son, Andy, is assembling a robot, his birthday gift.", distractors: ["assemble", "her", "are", "card"] },
+          { zh: "他正在幫忙 Andy。", en: "He is helping Andy.", distractors: ["help", "helps", "She", "are"] },
+          { zh: "我們現在正在準備除夕夜的晚餐。", en: "We are making New Year's Eve dinner now.", distractors: ["is", "make", "breakfast", "yesterday"] }
+        ]
+      },
+      grammar1: {
+        name: "Grammar 1 現在進行式",
+        items: [
+          { zh: "那些女孩正在做飯嗎？不，她們沒有。（她們正在寫卡片。）", en: "Are the girls cooking? No, they aren't. They are writing cards.", distractors: ["Is", "cook", "write", "isn't"] },
+          { zh: "Jenny 正在拍照嗎？是的，她正在拍照。", en: "Is Jenny taking photos? Yes, she is. She is taking photos.", distractors: ["Are", "take", "taking", "he"] },
+          { zh: "Emma 正在閱讀嗎？不，她沒有。（她正在跑步。）", en: "Is Emma reading? No, she isn't. She is running.", distractors: ["Are", "runing", "read", "aren't"] },
+          { zh: "他們正在做什麼？他們正在吃東西。", en: "What are they doing? They are eating.", distractors: ["is", "eat", "do", "We"] },
+          { zh: "Kevin 正在做什麼？他正在睡覺。", en: "What is Kevin doing? He is sleeping.", distractors: ["are", "sleep", "She", "do"] },
+          { zh: "那些年輕的男孩們正在做什麼？他們正在跳舞。", en: "What are the young boys doing? They are dancing.", distractors: ["is", "dance", "danceing", "He"] }
+        ]
+      },
+      grammar2: {
+        name: "Grammar 2 時間與星期",
+        items: [
+          { zh: "現在幾點了？現在十二點二十分。", en: "What time is it? It's twelve twenty.", distractors: ["day", "at", "thirty", "on"] },
+          { zh: "今天星期幾？今天星期三。", en: "What day is it? It's Wednesday.", distractors: ["time", "Tuesday", "Thursday", "on"] },
+          { zh: "數學課在幾點？在早上八點。", en: "What time is the math class? It's at eight a.m.", distractors: ["on", "in", "day", "p.m."] },
+          { zh: "籃球賽在幾點？在下午六點三十分。", en: "What time is the basketball game? It's at six thirty p.m.", distractors: ["on", "in", "a.m.", "day"] },
+          { zh: "籃球賽在星期幾？在星期二。", en: "What day is the basketball game? It's on Tuesday.", distractors: ["at", "in", "Thursday", "time"] },
+          { zh: "生日派對在星期幾？在星期日。", en: "What day is the birthday party? It's on Sunday.", distractors: ["at", "Saturday", "Monday", "time"] }
         ]
       }
     };
 
-    // =========================================================================
-    // 2. 遊戲全域狀態管理
-    // =========================================================================
-    let state = {
-      playerName: '挑戰者',
-      currentMode: 'unit1',        // 'unit1' | 'unit2' | 'all'
-      isDrillMode: false,          // 是否正在進行錯題重練
-      questions: [],               // 本輪題目陣列
-      currentIndex: 0,             // 目前題號索引
-      score: 0,                    // 總積分
-      combo: 0,                    // 連續答對次數
-      correctCount: 0,             // 答對題數
-      wrongRecords: [],            // 答錯紀錄陣列 { question, userAnswer }
-      hintUsedCount: 0,            // 本題是否使用過提示
-      answered: false,             // 本題是否已送出批改
-      targetTokens: [],            // 正確單字陣列
-      bankTiles: [],               // 備選單字卡 [{ id, text, used }]
-      selectedTiles: [],           // 作答區單字卡 [{ id, text }]
-      isMuted: false               // 音效靜音狀態
-    };
+    let currentUnitKey = "store";
+    let questionPool = [];
+    let currentIndex = 0;
+    let score = 0;
+    let combo = 0;
+    let wrongList = [];
+    let answered = false;
+    let soundOn = true;
+    let usedHint = false;
 
-    // =========================================================================
-    // 3. Web Audio API 音效合成器（免外部音檔，點擊與答題回饋清脆響亮）
-    // =========================================================================
-    let audioCtx = null;
+    let timeLimitPerQ = 30;
+    let qRemaining = 30;
+    let qTimerInterval = null;
+    let totalElapsedSec = 0;
+    let totalTimerInterval = null;
 
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) {
-          audioCtx = new AudioContext();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
+    let targetTokens = [];
+    let bankTokens = [];
+    let selectedTokens = [];
 
-    function playSound(type) {
-      if (state.isMuted) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
+    const menuView = document.getElementById("menuView");
+    const gameView = document.getElementById("gameView");
+    const summaryView = document.getElementById("summaryView");
+    const menuBtn = document.getElementById("menuBtn");
+    const soundToggle = document.getElementById("soundToggle");
 
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+    const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+    const comboText = document.getElementById("comboText");
+    const qTimerText = document.getElementById("qTimerText");
+    const totalTimerText = document.getElementById("totalTimerText");
+    const countdownTrack = document.getElementById("countdownTrack");
+    const countdownFill = document.getElementById("countdownFill");
 
-        if (type === 'pop') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        } else if (type === 'remove') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        } else if (type === 'correct') {
-          // 輕快上揚雙音和弦
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(523.25, now);       // C5
-          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
-          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          osc.start(now);
-          osc.stop(now + 0.42);
-        } else if (type === 'wrong') {
-          // 低沉提示音
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(165, now + 0.28);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        }
-      } catch (e) {
-        // 忽略瀏覽器音效權限限制錯誤
-      }
-    }
+    const unitBadge = document.getElementById("unitBadge");
+    const distractorBadge = document.getElementById("distractorBadge");
+    const zhPrompt = document.getElementById("zhPrompt");
+    const answerZone = document.getElementById("answerZone");
+    const wordBank = document.getElementById("wordBank");
+    const feedbackBox = document.getElementById("feedbackBox");
 
-    function toggleMute() {
-      state.isMuted = !state.isMuted;
-      document.getElementById('muteIcon').textContent = state.isMuted ? '🔇' : '🔊';
-      document.getElementById('muteLabel').textContent = state.isMuted ? '已靜音' : '音效開';
-    }
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const speakBtn = document.getElementById("speakBtn");
 
-    // =========================================================================
-    // 4. Web Speech API 英文語音朗讀
-    // =========================================================================
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'en-US';
-        utterance.rate = 0.92; // 略微放慢語速，適合國中生聽辨
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        // 忽略不支援語音的環境
-      }
-    }
-
-    function speakCurrentSentence() {
-      const currentQ = state.questions[state.currentIndex];
-      if (currentQ) {
-        speakText(currentQ.en);
-      }
-    }
-
-    // =========================================================================
-    // 5. 洗牌與斷詞工具函式
-    // =========================================================================
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [a[i], a[j]] = [a[j], a[i]];
       }
-      return copy;
+      return a;
     }
 
-    // 確保打亂後的順序不會剛好跟原句一模一樣（超過 1 個字時）
-    function getScrambledTokens(tokens) {
-      if (tokens.length <= 1) return [...tokens];
-      let scrambled = shuffleArray(tokens);
-      let attempts = 0;
-      while (scrambled.join(' ') === tokens.join(' ') && attempts < 10) {
-        scrambled = shuffleArray(tokens);
-        attempts++;
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function speakText(text) {
+      if (!soundOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function startTotalTimer() {
+      stopTotalTimer();
+      totalElapsedSec = 0;
+      totalTimerText.textContent = formatMMSS(0);
+      totalTimerInterval = setInterval(() => {
+        totalElapsedSec++;
+        totalTimerText.textContent = formatMMSS(totalElapsedSec);
+      }, 1000);
+    }
+
+    function stopTotalTimer() {
+      if (totalTimerInterval) {
+        clearInterval(totalTimerInterval);
+        totalTimerInterval = null;
       }
-      return scrambled;
     }
 
-    // =========================================================================
-    // 6. 遊戲流程控制（開始、重練、切換畫面）
-    // =========================================================================
-    function getModeDisplayTitle(mode) {
-      if (mode === 'unit1') return DATASETS.unit1.shortTitle;
-      if (mode === 'unit2') return DATASETS.unit2.shortTitle;
-      return '綜合大挑戰（全部 16 題）';
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      timeLimitPerQ = Number(document.getElementById("timeLimitSelect").value);
+      if (timeLimitPerQ <= 0) {
+        qTimerText.textContent = "不限時";
+        qTimerText.classList.remove("stat-timer-urgent");
+        countdownTrack.classList.add("hidden");
+        return;
+      }
+      countdownTrack.classList.remove("hidden");
+      qRemaining = timeLimitPerQ;
+      updateQTimerUI();
+      qTimerInterval = setInterval(() => {
+        qRemaining--;
+        updateQTimerUI();
+        if (qRemaining <= 0) {
+          stopQuestionTimer();
+          handleTimeOut();
+        }
+      }, 1000);
     }
 
-    function getUnitQuestions(mode) {
-      if (mode === 'unit1') return [...DATASETS.unit1.items];
-      if (mode === 'unit2') return [...DATASETS.unit2.items];
-      return [...DATASETS.unit1.items, ...DATASETS.unit2.items];
+    function stopQuestionTimer() {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
     }
 
-    function startGame(mode, customQuestions = null, isDrill = false) {
-      initAudio();
-      const inputName = document.getElementById('playerNameInput').value.trim();
-      state.playerName = inputName || '挑戰者';
-      state.currentMode = mode;
-      state.isDrillMode = isDrill;
-
-      // 若非錯題重練，題目順序可隨機出題（或保持課文順序，這裡採用隨機打亂題序增加挑戰性，錯題重練亦同）
-      const sourceQuestions = customQuestions ? [...customQuestions] : getUnitQuestions(mode);
-      state.questions = isDrill ? shuffleArray(sourceQuestions) : sourceQuestions;
-      state.currentIndex = 0;
-      state.score = 0;
-      state.combo = 0;
-      state.correctCount = 0;
-      state.wrongRecords = [];
-
-      // 切換顯示畫面
-      document.getElementById('startScreen').classList.add('hidden');
-      document.getElementById('resultScreen').classList.add('hidden');
-      document.getElementById('gameScreen').classList.remove('hidden');
-      document.getElementById('homeNavBtn').classList.remove('hidden');
-
-      // 更新單元徽章
-      document.getElementById('unitBadge').textContent = getModeDisplayTitle(mode);
-      const drillBadge = document.getElementById('drillBadge');
-      if (isDrill) {
-        drillBadge.classList.remove('hidden');
+    function updateQTimerUI() {
+      qTimerText.textContent = `${Math.max(0, qRemaining)}s`;
+      const pct = timeLimitPerQ > 0 ? Math.max(0, (qRemaining / timeLimitPerQ) * 100) : 100;
+      countdownFill.style.width = `${pct}%`;
+      if (qRemaining <= 7) {
+        countdownFill.style.backgroundColor = "#dc2626";
+        qTimerText.classList.add("stat-timer-urgent");
+      } else if (qRemaining <= 15) {
+        countdownFill.style.backgroundColor = "#f59e0b";
+        qTimerText.classList.remove("stat-timer-urgent");
       } else {
-        drillBadge.classList.add('hidden');
+        countdownFill.style.backgroundColor = "#16a34a";
+        qTimerText.classList.remove("stat-timer-urgent");
+      }
+    }
+
+    function startGame(unitKey, customItems = null) {
+      currentUnitKey = unitKey;
+      if (customItems) {
+        questionPool = shuffle(customItems);
+      } else if (unitKey === "all") {
+        questionPool = shuffle(Object.values(DATA).flatMap(u => u.items));
+      } else {
+        questionPool = shuffle(DATA[unitKey].items);
       }
 
+      currentIndex = 0;
+      score = 0;
+      combo = 0;
+      wrongList = [];
+
+      menuView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      gameView.classList.remove("hidden");
+      menuBtn.classList.remove("hidden");
+
+      startTotalTimer();
       loadQuestion();
     }
 
-    function startWrongDrill() {
-      if (!state.wrongRecords.length) return;
-      const missedQuestions = state.wrongRecords.map(record => record.question);
-      startGame(state.currentMode, missedQuestions, true);
-    }
-
-    function restartCurrentUnit() {
-      startGame(state.currentMode, null, false);
-    }
-
-    function confirmReturnHome() {
-      if (!document.getElementById('gameScreen').classList.contains('hidden')) {
-        document.getElementById('confirmModal').classList.remove('hidden');
-      } else {
-        returnHome();
-      }
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-    }
-
-    function returnHome() {
-      closeConfirmModal();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      document.getElementById('gameScreen').classList.add('hidden');
-      document.getElementById('resultScreen').classList.add('hidden');
-      document.getElementById('homeNavBtn').classList.add('hidden');
-      document.getElementById('startScreen').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 7. 單題載入與互動渲染
-    // =========================================================================
     function loadQuestion() {
-      const q = state.questions[state.currentIndex];
-      state.hintUsedCount = 0;
-      state.answered = false;
+      answered = false;
+      usedHint = false;
+      const item = questionPool[currentIndex];
 
-      // 依空格拆解英文單字（保留標點附著在單字尾端，符合國中句型重組習慣）
-      state.targetTokens = q.en.trim().split(/\s+/);
-      const scrambled = getScrambledTokens(state.targetTokens);
+      progressText.textContent = `${currentIndex + 1} / ${questionPool.length}`;
+      scoreText.textContent = score;
+      comboText.textContent = combo >= 2 ? `(${combo} 連擊!)` : "";
+      unitBadge.textContent = currentUnitKey === "all" ? "綜合測驗" : DATA[currentUnitKey].name;
+      zhPrompt.textContent = item.zh;
 
-      state.bankTiles = scrambled.map((text, idx) => ({
-        id: `tile_${state.currentIndex}_${idx}`,
-        text,
-        used: false
-      }));
-      state.selectedTiles = [];
+      feedbackBox.className = "feedback";
+      feedbackBox.innerHTML = "";
+      submitBtn.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+      clearBtn.disabled = false;
+      hintBtn.disabled = false;
 
-      // 更新題目文字與上方狀態列
-      document.getElementById('zhPrompt').textContent = q.zh;
-      updateHeaderHUD();
+      targetTokens = item.en.trim().split(/\s+/);
+      let cards = targetTokens.map((w, i) => ({ id: `t_${i}`, text: w, isDistractor: false }));
 
-      // 重置作答區外觀與按鈕狀態
-      const answerBox = document.getElementById('answerBox');
-      answerBox.className = 'min-h-[112px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-sky-300 flex flex-wrap content-start items-center gap-2 sm:gap-2.5 transition-colors';
-
-      document.getElementById('feedbackBanner').classList.add('hidden');
-      document.getElementById('clearBtn').classList.remove('hidden');
-      document.getElementById('hintBtn').classList.remove('hidden');
-      document.getElementById('hintBtn').disabled = false;
-      document.getElementById('submitBtn').classList.remove('hidden');
-      document.getElementById('nextBtn').classList.add('hidden');
-
-      renderTiles();
-    }
-
-    function updateHeaderHUD() {
-      const total = state.questions.length;
-      const current = state.currentIndex + 1;
-      document.getElementById('progressText').textContent = `${current} / ${total}`;
-      document.getElementById('scoreText').textContent = state.score;
-
-      const pct = Math.round(((state.currentIndex) / total) * 100);
-      document.getElementById('progressBar').style.width = `${pct}%`;
-
-      const comboBadge = document.getElementById('comboBadge');
-      if (state.combo >= 2) {
-        comboBadge.classList.remove('hidden');
-        document.getElementById('comboText').textContent = `${state.combo} 連擊`;
-      } else {
-        comboBadge.classList.add('hidden');
-      }
-    }
-
-    function renderTiles() {
-      const answerBox = document.getElementById('answerBox');
-      const wordBank = document.getElementById('wordBank');
-
-      // 更新字數提示與送出按鈕啟用狀態
-      document.getElementById('wordCountHint').textContent = `${state.selectedTiles.length} / ${state.targetTokens.length} 字`;
-      document.getElementById('submitBtn').disabled = state.selectedTiles.length === 0;
-
-      // 渲染作答區已選單字卡
-      answerBox.innerHTML = '';
-      if (state.selectedTiles.length === 0) {
-        const placeholder = document.createElement('span');
-        placeholder.className = 'text-slate-400 text-sm font-medium select-none py-2';
-        placeholder.textContent = '點擊下方單字卡開始排列句子...';
-        answerBox.appendChild(placeholder);
-      } else {
-        state.selectedTiles.forEach(tile => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = tile.text;
-          btn.disabled = state.answered;
-          btn.className = `word-tile animate-pop px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl font-bold text-base sm:text-lg shadow-xs border-2 ${
-            state.answered
-              ? 'bg-white border-slate-200 text-slate-700 cursor-default'
-              : 'bg-indigo-600 hover:bg-indigo-700 border-indigo-600 text-white cursor-pointer'
-          }`;
-          if (!state.answered) {
-            btn.onclick = () => deselectTile(tile.id);
-          }
-          answerBox.appendChild(btn);
+      const useDistractors = document.getElementById("distractorToggle").checked;
+      const dCount = Number(document.getElementById("distractorCountSelect").value);
+      if (useDistractors && item.distractors && item.distractors.length > 0) {
+        const picked = shuffle(item.distractors).slice(0, dCount);
+        picked.forEach((dw, i) => {
+          cards.push({ id: `d_${i}`, text: dw, isDistractor: true });
         });
+        distractorBadge.textContent = `⚡ 含 ${picked.length} 個干擾字`;
+        distractorBadge.classList.remove("hidden");
+      } else {
+        distractorBadge.classList.add("hidden");
       }
 
-      // 渲染下方備選單字池
-      wordBank.innerHTML = '';
-      state.bankTiles.forEach(tile => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = tile.text;
-        btn.disabled = tile.used || state.answered;
+      bankTokens = shuffle(cards);
+      selectedTokens = [];
+      renderTokens();
+      startQuestionTimer();
+    }
 
-        if (tile.used) {
-          // 保留原位佔位框，避免其他單字卡跳動導致誤觸
-          btn.className = 'px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl font-bold text-base sm:text-lg border-2 border-dashed border-slate-200 bg-slate-100/60 text-transparent select-none cursor-default';
-        } else {
-          btn.className = 'word-tile px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl font-bold text-base sm:text-lg bg-white hover:bg-sky-50 border-2 border-sky-200 hover:border-sky-400 text-slate-800 shadow-xs cursor-pointer';
-          if (!state.answered) {
-            btn.onclick = () => selectTile(tile.id);
-          }
-        }
+    function renderTokens() {
+      answerZone.innerHTML = "";
+      selectedTokens.forEach((tok) => {
+        const btn = document.createElement("button");
+        btn.className = "chip in-answer";
+        btn.textContent = tok.text;
+        btn.onclick = () => {
+          if (answered) return;
+          selectedTokens = selectedTokens.filter((t) => t.id !== tok.id);
+          bankTokens.push(tok);
+          renderTokens();
+        };
+        answerZone.appendChild(btn);
+      });
+
+      wordBank.innerHTML = "";
+      bankTokens.forEach((tok) => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = tok.text;
+        btn.onclick = () => {
+          if (answered) return;
+          bankTokens = bankTokens.filter((t) => t.id !== tok.id);
+          selectedTokens.push(tok);
+          renderTokens();
+        };
         wordBank.appendChild(btn);
       });
     }
 
-    function selectTile(tileId) {
-      if (state.answered) return;
-      const tile = state.bankTiles.find(t => t.id === tileId);
-      if (!tile || tile.used) return;
+    function checkAnswer() {
+      if (answered || selectedTokens.length === 0) return;
 
-      tile.used = true;
-      state.selectedTiles.push({ id: tile.id, text: tile.text });
-      playSound('pop');
-      renderTiles();
+      stopQuestionTimer();
+      answered = true;
+      const item = questionPool[currentIndex];
+      const userSentence = selectedTokens.map((t) => t.text).join(" ");
+      const usedDistractors = selectedTokens.filter((t) => t.isDistractor).map((t) => t.text);
+
+      clearBtn.disabled = true;
+      hintBtn.disabled = true;
+      submitBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+
+      if (userSentence === item.en) {
+        combo++;
+        const timeBonus = timeLimitPerQ > 0 ? Math.min(30, qRemaining) : 0;
+        const gain = (usedHint ? 70 : 100) + (combo >= 2 ? combo * 10 : 0) + timeBonus;
+        score += gain;
+        scoreText.textContent = score;
+        comboText.textContent = combo >= 2 ? `(${combo} 連擊!)` : "";
+        feedbackBox.className = "feedback ok";
+        feedbackBox.innerHTML = `✅ 答對了！ +${gain} 分${timeBonus ? `（含速度獎勵 +${timeBonus}）` : ""}<span class="ans-text">${item.en}</span>`;
+        speakText(item.en);
+      } else {
+        combo = 0;
+        comboText.textContent = "";
+        wrongList.push(item);
+        const trapHtml = usedDistractors.length > 0
+          ? `<span class="trap-text">⚠️ 你誤用了干擾字：${usedDistractors.join(", ")}</span>`
+          : "";
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = `❌ 順序或字詞有誤！${trapHtml}<span class="ans-text">正確答案：${item.en}</span>`;
+        speakText(item.en);
+      }
     }
 
-    function deselectTile(tileId) {
-      if (state.answered) return;
-      const idx = state.selectedTiles.findIndex(t => t.id === tileId);
-      if (idx === -1) return;
+    function handleTimeOut() {
+      if (answered) return;
+      answered = true;
+      combo = 0;
+      comboText.textContent = "";
+      const item = questionPool[currentIndex];
+      wrongList.push(item);
 
-      state.selectedTiles.splice(idx, 1);
-      const bankTile = state.bankTiles.find(t => t.id === tileId);
-      if (bankTile) bankTile.used = false;
+      clearBtn.disabled = true;
+      hintBtn.disabled = true;
+      submitBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
 
-      playSound('remove');
-      renderTiles();
+      feedbackBox.className = "feedback err";
+      feedbackBox.innerHTML = `⏰ 時間到！本題列入錯題重練。<span class="ans-text">正確答案：${item.en}</span>`;
+      speakText(item.en);
     }
 
-    function clearAnswer() {
-      if (state.answered || state.selectedTiles.length === 0) return;
-      state.selectedTiles = [];
-      state.bankTiles.forEach(t => (t.used = false));
-      playSound('remove');
-      renderTiles();
+    function showSummary() {
+      stopQuestionTimer();
+      stopTotalTimer();
+      gameView.classList.add("hidden");
+      summaryView.classList.remove("hidden");
+
+      const total = questionPool.length;
+      const correct = total - wrongList.length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById("sumScore").textContent = score;
+      document.getElementById("sumCorrect").textContent = `${correct} / ${total}`;
+      document.getElementById("sumAcc").textContent = `${acc}%`;
+      document.getElementById("sumTotalTime").textContent = `${totalElapsedSec} 秒 (${formatMMSS(totalElapsedSec)})`;
+
+      const retryBtn = document.getElementById("retryWrongBtn");
+      if (wrongList.length > 0) {
+        retryBtn.classList.remove("hidden");
+        retryBtn.textContent = `🔁 只練習答錯的 ${wrongList.length} 題`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
     }
 
-    // 提示功能：自動保留開頭已排對的前綴，並補上下一個正確單字
-    function useHint() {
-      if (state.answered) return;
+    document.querySelectorAll(".unit-card").forEach((card) => {
+      card.addEventListener("click", () => startGame(card.dataset.unit));
+    });
 
-      // 找出目前作答區從頭開始連續正確的長度
-      let correctPrefixLen = 0;
-      for (let i = 0; i < state.selectedTiles.length; i++) {
-        if (state.selectedTiles[i].text === state.targetTokens[i]) {
-          correctPrefixLen++;
-        } else {
+    submitBtn.addEventListener("click", checkAnswer);
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex >= questionPool.length) {
+        showSummary();
+      } else {
+        loadQuestion();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (answered) return;
+      bankTokens = shuffle([...bankTokens, ...selectedTokens]);
+      selectedTokens = [];
+      renderTokens();
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (answered) return;
+      const nextPos = selectedTokens.length;
+      if (nextPos >= targetTokens.length) return;
+      for (let i = 0; i < nextPos; i++) {
+        if (selectedTokens[i].text !== targetTokens[i]) {
+          bankTokens = shuffle([...bankTokens, ...selectedTokens]);
+          selectedTokens = [];
           break;
         }
       }
-
-      // 若已全部排完且完全正確，直接提示可送出
-      if (correctPrefixLen >= state.targetTokens.length) return;
-
-      // 將錯誤的後半段先退回單字池
-      const keptTiles = state.selectedTiles.slice(0, correctPrefixLen);
-      const keptIds = new Set(keptTiles.map(t => t.id));
-      state.bankTiles.forEach(t => {
-        t.used = keptIds.has(t.id);
-      });
-      state.selectedTiles = keptTiles;
-
-      // 從尚未使用的單字卡中找到下一個正確單字
-      const neededWord = state.targetTokens[correctPrefixLen];
-      const matchingBankTile = state.bankTiles.find(t => !t.used && t.text === neededWord);
-
-      if (matchingBankTile) {
-        matchingBankTile.used = true;
-        state.selectedTiles.push({ id: matchingBankTile.id, text: matchingBankTile.text });
-        state.hintUsedCount++;
-        playSound('pop');
-        renderTiles();
+      const needIdx = selectedTokens.length;
+      const neededWord = targetTokens[needIdx];
+      const foundIdx = bankTokens.findIndex((t) => !t.isDistractor && t.text === neededWord);
+      if (foundIdx !== -1) {
+        const [tok] = bankTokens.splice(foundIdx, 1);
+        selectedTokens.push(tok);
+        usedHint = true;
+        renderTokens();
       }
+    });
+
+    speakBtn.addEventListener("click", () => {
+      speakText(questionPool[currentIndex].en);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundToggle.textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
+    });
+
+    function goMenu() {
+      stopQuestionTimer();
+      stopTotalTimer();
+      gameView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      menuView.classList.remove("hidden");
+      menuBtn.classList.add("hidden");
     }
 
-    // =========================================================================
-    // 8. 批改答案與計分邏輯
-    // =========================================================================
-    function checkAnswer() {
-      if (state.answered || state.selectedTiles.length === 0) return;
-      state.answered = true;
-
-      const q = state.questions[state.currentIndex];
-      const userSentence = state.selectedTiles.map(t => t.text).join(' ');
-      const correctSentence = state.targetTokens.join(' ');
-      const isCorrect = userSentence === correctSentence;
-
-      const answerBox = document.getElementById('answerBox');
-      const feedbackBanner = document.getElementById('feedbackBanner');
-      const feedbackTitle = document.getElementById('feedbackTitle');
-      const feedbackPoints = document.getElementById('feedbackPoints');
-      const feedbackDetail = document.getElementById('feedbackDetail');
-
-      feedbackBanner.classList.remove('hidden');
-
-      if (isCorrect) {
-        playSound('correct');
-        state.correctCount++;
-        state.combo++;
-
-        // 計分：無提示 100 分，使用提示 50 分 + 連擊獎勵（2連擊起每層 +20）
-        const basePoints = state.hintUsedCount > 0 ? 50 : 100;
-        const comboBonus = state.combo >= 2 ? (state.combo - 1) * 20 : 0;
-        const earned = basePoints + comboBonus;
-        state.score += earned;
-
-        answerBox.className = 'min-h-[112px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 flex flex-wrap content-start items-center gap-2 sm:gap-2.5 transition-colors';
-        feedbackBanner.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50/90 text-emerald-900 space-y-1.5 animate-pop';
-        feedbackTitle.textContent = '✅ 太棒了！完全正確！';
-        feedbackPoints.className = 'px-2.5 py-0.5 rounded-lg bg-emerald-200 text-emerald-900 text-xs sm:text-sm font-extrabold';
-        feedbackPoints.textContent = comboBonus > 0 ? `+${earned} 分（含連擊 +${comboBonus}）` : `+${earned} 分`;
-        feedbackDetail.innerHTML = `<p class="font-bold text-emerald-800">${correctSentence}</p>`;
-      } else {
-        playSound('wrong');
-        state.combo = 0;
-        state.wrongRecords.push({
-          question: q,
-          userAnswer: userSentence
-        });
-
-        answerBox.className = 'min-h-[112px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 flex flex-wrap content-start items-center gap-2 sm:gap-2.5 transition-colors animate-shake';
-        feedbackBanner.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50/90 text-rose-900 space-y-2 animate-pop';
-        feedbackTitle.textContent = '❌ 差一點點，再對照看看正確語序：';
-        feedbackPoints.className = 'px-2.5 py-0.5 rounded-lg bg-rose-200 text-rose-900 text-xs sm:text-sm font-extrabold';
-        feedbackPoints.textContent = '已加入錯題重練';
-        feedbackDetail.innerHTML = `
-          <div class="text-xs sm:text-sm text-rose-700"><span class="font-extrabold">你的排列：</span>${userSentence}</div>
-          <div class="text-sm sm:text-base text-emerald-800 bg-white/80 px-3 py-2 rounded-xl border border-emerald-200">
-            <span class="font-extrabold">正確句子：</span><span class="font-bold">${correctSentence}</span>
-          </div>
-        `;
-      }
-
-      // 朗讀正確英文加深聽覺記憶
-      speakText(correctSentence);
-
-      // 更新頂部積分與按鈕切換為「下一題」
-      updateHeaderHUD();
-      document.getElementById('progressBar').style.width = `${Math.round(((state.currentIndex + 1) / state.questions.length) * 100)}%`;
-
-      document.getElementById('clearBtn').classList.add('hidden');
-      document.getElementById('hintBtn').classList.add('hidden');
-      document.getElementById('submitBtn').classList.add('hidden');
-
-      const nextBtn = document.getElementById('nextBtn');
-      nextBtn.classList.remove('hidden');
-      nextBtn.textContent = state.currentIndex + 1 >= state.questions.length ? '查看成績結算 🏆' : '下一題 ➔';
-
-      renderTiles();
-    }
-
-    function nextQuestion() {
-      if (state.currentIndex + 1 < state.questions.length) {
-        state.currentIndex++;
-        loadQuestion();
-      } else {
-        showResults();
-      }
-    }
-
-    // =========================================================================
-    // 9. 結算畫面與錯題清單渲染
-    // =========================================================================
-    function showResults() {
-      document.getElementById('gameScreen').classList.add('hidden');
-      document.getElementById('resultScreen').classList.remove('hidden');
-
-      const total = state.questions.length;
-      const wrongCount = state.wrongRecords.length;
-      const accuracy = Math.round((state.correctCount / total) * 100);
-
-      document.getElementById('resultUnitBadge').textContent = state.isDrillMode
-        ? `${getModeDisplayTitle(state.currentMode)}（錯題重練）`
-        : getModeDisplayTitle(state.currentMode);
-      document.getElementById('resultPlayerName').textContent = state.playerName;
-      document.getElementById('finalScore').textContent = state.score;
-      document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
-      document.getElementById('finalCorrect').textContent = `${state.correctCount} 題`;
-      document.getElementById('finalWrong').textContent = `${wrongCount} 題`;
-
-      const resultEmoji = document.getElementById('resultEmoji');
-      const resultSubtitle = document.getElementById('resultSubtitle');
-      const drillCtaWrapper = document.getElementById('drillCtaWrapper');
-      const perfectBanner = document.getElementById('perfectBanner');
-      const wrongListSection = document.getElementById('wrongListSection');
-      const wrongListContainer = document.getElementById('wrongListContainer');
-
-      if (wrongCount === 0) {
-        resultEmoji.textContent = '🏆';
-        resultSubtitle.textContent = '太強了！本回合全部答對，一句都沒有漏掉！';
-        drillCtaWrapper.classList.add('hidden');
-        perfectBanner.classList.remove('hidden');
-        wrongListSection.classList.add('hidden');
-        playSound('correct');
-      } else {
-        resultEmoji.textContent = accuracy >= 70 ? '👏' : '💪';
-        resultSubtitle.textContent = `已完成本回合挑戰！還有 ${wrongCount} 題需要再熟練一下喔！`;
-        drillCtaWrapper.classList.remove('hidden');
-        document.getElementById('drillCtaText').textContent = `🔥 錯題重練模式（只練習答錯的 ${wrongCount} 題）`;
-        perfectBanner.classList.add('hidden');
-        wrongListSection.classList.remove('hidden');
-
-        // 渲染錯題檢討列表
-        wrongListContainer.innerHTML = '';
-        state.wrongRecords.forEach((record, index) => {
-          const card = document.createElement('div');
-          card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
-          card.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-extrabold text-slate-900 text-sm sm:text-base">
-                <span class="inline-block px-2 py-0.5 mr-1.5 rounded-md bg-rose-100 text-rose-700 text-xs">錯題 ${index + 1}</span>
-                ${record.question.zh}
-              </div>
-              <button type="button" class="speak-wrong-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
-                🔈 聽發音
-              </button>
-            </div>
-            <div class="text-xs sm:text-sm text-rose-600">
-              <span class="font-bold">你的作答：</span>${record.userAnswer}
-            </div>
-            <div class="text-xs sm:text-sm text-emerald-700 bg-emerald-50/80 px-3 py-2 rounded-xl border border-emerald-200">
-              <span class="font-bold">正確答案：</span><span class="font-extrabold">${record.question.en}</span>
-            </div>
-          `;
-          card.querySelector('.speak-wrong-btn').onclick = () => speakText(record.question.en);
-          wrongListContainer.appendChild(card);
-        });
-      }
-    }
+    menuBtn.addEventListener("click", goMenu);
+    document.getElementById("backMenuBtn").addEventListener("click", goMenu);
+    document.getElementById("playAgainBtn").addEventListener("click", () => startGame(currentUnitKey));
+    document.getElementById("retryWrongBtn").addEventListener("click", () => startGame(currentUnitKey, [...wrongList]));
   </script>
 </body>
 </html>
